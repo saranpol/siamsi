@@ -162,10 +162,11 @@
     label('คำทำนายปี 2570');
     ctx.fillStyle = INK; ctx.font = F(400, L.px);
     L.pl.forEach(function (l) { y += L.lh; ctx.fillText(l, x0, y - L.lh * 0.25); });
-    y += 30; label('วิธีกู้หน้า');
+    var predY = top + 44 + 40; y += 30; var fixY = y + 40; label('วิธีกู้หน้า');
     ctx.fillStyle = INK; ctx.font = F(400, L.px);
     L.bl.forEach(function (l) { y += L.lh; ctx.fillText(l, x0, y - L.lh * 0.25); });
     ctx.font = F(800, L.px + 4);
+    var punchY = y + L.lh;
     L.ul.forEach(function (l) { // punch line: bold on a highlighter stripe
       y += L.lh + 8; var w = ctx.measureText(l).width;
       ctx.fillStyle = '#FFE14D'; rr(ctx, x0 - 10, y - L.lh * 0.25 - (L.px + 4) * 0.95, w + 20, (L.px + 4) * 1.3, 8); ctx.fill();
@@ -177,6 +178,7 @@
     var kpx = kw > W - 220 ? Math.floor(34 * (W - 220) / kw) : 34;
     sticker(ctx, W / 2, ky, kt, kpx, P[1] === INK || P[1] === '#2A1A12' || P[1] === '#1E1410' ? '#FFE14D' : P[1], INK, 0.02);
     ctx.restore();
+    c.meta = { bg: P[0], nameY: 430 + off, titleY: ty + off, cardTop: top + off, predY: predY + off, fixY: fixY + off, punchY: punchY + off, cardBottom: top + L.h + off, kY: ky + off };
     // footer + cylinder in the bottom band
     ctx.textAlign = 'center'; ctx.fillStyle = P[2]; ctx.font = F(800, 44);
     ctx.fillText('เขย่าของคุณ → siamsi.fa.fan', W / 2, 1548);
@@ -247,6 +249,7 @@
   var cur = null, curName = '', seen = [], storyBlob = null, ref = null;
   try { ref = JSON.parse(sessionStorage.getItem('ss_ref') || 'null'); } catch (_) {}
   function pick() {
+    if (window.__forceNo) { var f0 = window.__forceNo; window.__forceNo = 0; return f0; } // used only by the promo-clip recorder
     if (seen.length >= N) seen = [];
     var no; do { no = 1 + Math.floor(Math.random() * N); } while (seen.indexOf(no) >= 0);
     seen.push(no); return no;
