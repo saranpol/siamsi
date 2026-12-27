@@ -24,7 +24,7 @@
   }
   function fill(s, name) { return s.split('{n}').join(name); }
   function slip(no) { var b = BANK[no - 1]; return b && { no: no, cat: b[0], t: b[1], p: b[2], f: b[3], k: b[4] }; }
-  function shareUrl(no, name) { return SITE + '/s/' + no + '/' + (name ? '?n=' + encodeURIComponent(name) : ''); }
+  function shareUrl(no, name) { return SITE + '/s/' + no + '/' + (name && name !== 'คุณ' ? '?n=' + encodeURIComponent(name) : ''); }
   function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('on'); }, 1800); }
   var inApp = /Line\/|FBAN|FBAV|FB_IAB|Instagram|TikTok|musical_ly|BytedanceWebview/i.test(navigator.userAgent);
 
@@ -282,7 +282,7 @@
   }
 
   // ---------- sharing ----------
-  function shareText() { return 'ปี 2570 ' + curName + ' จะเสียหน้าตอนไหน? ได้ฉายา “' + cur.t + '” (ใบที่ ' + cur.no + ') · เขย่าเซียมซีกู้หน้าของคุณ'; }
+  function shareText() { return 'ปี 2570 ' + (curName === 'คุณ' ? 'เรา' : curName) + ' จะเสียหน้าตอนไหน? ได้ฉายา “' + cur.t + '” (ใบที่ ' + cur.no + ') · เขย่าเซียมซีกู้หน้าของคุณ'; }
   function copy(text) {
     if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
     var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
@@ -314,10 +314,11 @@
     $('mute').onclick = function () { muted = !muted; localStorage.setItem('ss_mute', muted ? '1' : '0'); setMuteIcon(); };
     if ($('total')) $('total').textContent = N;
     var last = localStorage.getItem('ss_name'); if (last) $('nick').value = last;
+    $('nick').required = false;
     $('f').onsubmit = function (e) {
       e.preventDefault();
-      var name = cleanName($('nick').value); if (!name) { $('nick').focus(); return; }
-      try { localStorage.setItem('ss_name', name); } catch (_) {}
+      var typed = cleanName($('nick').value), name = typed || 'คุณ'; // an empty name must still shake
+      if (typed) try { localStorage.setItem('ss_name', typed); } catch (_) {}
       $('nick').blur(); draw(name);
     };
     $('share').onclick = shareImage;
